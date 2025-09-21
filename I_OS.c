@@ -8,14 +8,16 @@ int TIMER_CONF[256];
 int prog_hd_pos[11];
 int prog_size[11];
 int prog_name[11];
+int prog_swap_hd[11];
+int prog_runned[11];
 
 /*arrays to manage program scheduling */
 int prog_queue[11];
 int curr_prog;
 int max_prog;
+int data_size;
 
-int swap_hd_size;
-int swap_hd[];
+int swap_size;
 int so_size;
 
 /*variables to manage interface*/
@@ -44,14 +46,22 @@ void FinishInterrupt(){
     /*setting base registers*/
     set_b_l_reg(0, 0);
     set_b_l_reg(2, 0);
+    /*Turn off TIMER*/
+    TIMER_CONF[0] = 0;
+    /*Turn off INTERRUPTIONS*/
+    output(888);
     load_reg(16384-32);
     println_w(finished, 8);
     selected_qt = selected_qt - 1;
     selected[curr_prog] = 0;
+    /*mark program as fineshed to run again later*/
+    prog_runned[curr_prog] = 0;
     /*If there are programs to run*/
     if(selected_qt > 0){
         run(next_exec_p(), 1, 0);
     }
+    TIMER_CONF[0] = 0;
+    TIMER_CONF[1] = 0;
     load_reg(16384-32);
 }
 
@@ -59,26 +69,40 @@ void ClockInterrupt(){
     /*setting base registers*/
     set_b_l_reg(0, 0);
     set_b_l_reg(2, 0);
-    
+    /*Turn off TIMER*/
+    TIMER_CONF[0] = 0;
+    /*Turn off INTERRUPTIONS*/
+    TIMER_CONF[1] = 0;
+   
+
     /*Save program registers*/
-    load_reg(16384-32-(curr_prog+1)*512);
-    /*Save program Data*/
+    save_reg_mem(calculate_hd_pos(1) , 0);
+    /*Save program data*/
+    save_data(calculate_hd_pos(0), so_size, data_size);
+
+    /*Mark program as runned before*/
+    prog_runned[curr_prog] = 1;
     
     /*Interruption messsage*/
     output(777);
     
     /*Choose the next schedule program*/
-    if (selected_qt > 0){
-        next_exec_p();
-    }
+    next_exec_p();
     
-    /*Load the next program*/
-    loader(prog_hd_pos[curr_prog] + 1, so_size, prog_size[curr_prog]);
-
+    run(next_exec_p(), 1, 0);
 }
 
 void PrintInterrupt(){
     output(1);
+}
+
+int calculate_hd_pos(int reg){
+    int res;
+    res = 16383-prog_swap_hd[curr_prog]*swap_size+1;
+    if(reg == 1){
+        res = res - 32;
+    }
+    return res;
 }
 
 void print_char_at(int x, int y, int char_code) {
@@ -208,12 +232,12 @@ void loader(int initial_hd_addr, int ini_inst_mem_addr, int program_size){
 }
 
 /*Load program data from hd to memory*/
-void data_loader(int initial_hd_addr, int ini_inst_mem_addr, int program_size){
+void data_loader(int initial_hd_addr, int ini_mem_addr, int program_size){
     int pos;
     pos = 0;
 
     while (pos < program_size){
-        RAM_MEMORY[ini_inst_mem_addr + pos] = HD_MEMORY[initial_hd_addr + pos]; 
+        RAM_MEMORY[ini_mem_addr + pos] = HD_MEMORY[initial_hd_addr + pos]; 
         
         pos = pos +1;
     }
@@ -272,26 +296,43 @@ int next_exec_p(){
     }
 }
 
+void set_prog_swap(){
+    int i;
+    int pos;
+    pos = 1;
+    i = 0;
+    while(i < selected_qt){
+        if(selected[i] == 88){
+            prog_swap_hd[i] = pos;
+            pos = pos + 1;
+        }
+        i = i + 1;
+    }
+
+}
+
 void run(int prog_id, int preemp, int initial){
-    /*Load program from hd to memory*/
+    /*Load program from hd to instruction memory*/
     loader(prog_hd_pos[prog_id] + 1, so_size, prog_size[prog_id]);
     /*Printing running program */  
     println_w(running, 8);
     println_n(prog_name[prog_id]);
 
-    
-    /*save SO registers only if called in main function*/
+    /*save SO registers only if its called in main function*/
     if(initial == 1){
         /*Save SO registers*/
-        save_reg_mem(16384-32, 34);
+        save_reg_mem_so(16383-31, 72);
     }    
+    /*Load program data from hd to data memory only if it has runned before*/
+    if(prog_runned[prog_id] == 1){
+        data_loader(16383-prog_swap_hd[curr_prog]*swap_size, so_size, prog_size[prog_id]);    
+    }
     if(preemp == 1){
         /*Turn TIMER on*/
         TIMER_CONF[0] = 1;
         /*Active interruptions*/
         TIMER_CONF[1] = 1;
     }
-
     /*setting base registers*/
     set_b_l_reg(0, so_size);
     set_b_l_reg(2, so_size);
@@ -305,8 +346,8 @@ void main(){
     
     output(100);
     
-    swap_hd_size = 512;
-
+    swap_size = 512;
+    data_size = swap_size - 32;
     i_width = 55;
     i_height = 40;
     max_prog = 10;
@@ -316,7 +357,7 @@ void main(){
     curr_y_term = y_start + 2;
     
 
-    so_size = 1700;
+    so_size = 1850;
     a = 0;
     selected_qt = 0;
 
@@ -373,7 +414,7 @@ void main(){
     /*Prescaler timer 1*/
     TIMER_CONF[2] = 1;
     /*Interrupt period timer 1*/
-    TIMER_CONF[4] = 5000;
+    TIMER_CONF[4] = 200;
 
     /*indentify programs in memory*/
     prog_qt = list_prog();
@@ -429,10 +470,11 @@ void main(){
             }
             if (selected_qt == 1) {
                 /* Load program */
-                run(a_pos, 0, 1);
+                run(next_exec_p(), 0, 1);
             }
             /*Multiple programs*/
-            else{                
+            else{    
+                set_prog_swap();           
                 run(next_exec_p(), 1, 1);
             }
         }
