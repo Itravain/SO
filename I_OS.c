@@ -283,7 +283,7 @@ int list_prog(){
 
 int next_exec_p(){
     while(1){
-        /*If it's select return*/
+        /*return if it's selected*/
         if (selected[curr_prog] == 88) {
             return curr_prog;
         }
@@ -321,7 +321,7 @@ void run(int prog_id, int preemp, int initial){
     /*save SO registers only if its called in main function*/
     if(initial == 1){
         /*Save SO registers*/
-        save_reg_mem_so(16383-31, 72);
+        save_reg_mem_so(16383-31, 76);
     }    
     /*Load program data from hd to data memory only if it has runned before*/
     if(prog_runned[prog_id] == 1){
@@ -335,7 +335,7 @@ void run(int prog_id, int preemp, int initial){
     }
     /*setting base registers*/
     set_b_l_reg(0, so_size);
-    set_b_l_reg(2, so_size);
+    set_b_l_reg(2, 1500);
 
     branch();
 }
@@ -357,7 +357,7 @@ void main(){
     curr_y_term = y_start + 2;
     
 
-    so_size = 1850;
+    so_size = 2050;
     a = 0;
     selected_qt = 0;
 
@@ -468,14 +468,16 @@ void main(){
             if (selected_qt == 0) {
                 println_w(s_p, 16);
             }
-            if (selected_qt == 1) {
-                /* Load program */
-                run(next_exec_p(), 0, 1);
-            }
-            /*Multiple programs*/
-            else{    
-                set_prog_swap();           
-                run(next_exec_p(), 1, 1);
+            else{
+                if (selected_qt == 1) {
+                    /* Load program */
+                    run(next_exec_p(), 0, 1);
+                }
+                /*Multiple programs*/
+                else{    
+                    set_prog_swap();           
+                    run(next_exec_p(), 1, 1);
+                }
             }
         }
 
