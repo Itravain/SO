@@ -40,6 +40,7 @@ int running[8];
 int nf[9];
 int s_p[16];
 int finished[8];
+int preemp[6];
 
 
 void FinishInterrupt(){
@@ -48,7 +49,8 @@ void FinishInterrupt(){
     set_b_l_reg(2, 0);
     /*Turn off TIMER*/
     TIMER_CONF[0] = 0;
-    /*Turn off INTERRUPTIONS*/
+    TIMER_CONF[1] = 0;
+    /*Turn off interruptions*/
     output(888);
     load_reg(16384-32);
     println_w(finished, 8);
@@ -73,6 +75,8 @@ void ClockInterrupt(){
     TIMER_CONF[0] = 0;
     /*Turn off INTERRUPTIONS*/
     TIMER_CONF[1] = 0;
+    load_reg(16384-32);
+    println_w(preemp, 6);
    
 
     /*Save program registers*/
@@ -321,7 +325,7 @@ void run(int prog_id, int preemp, int initial){
     /*save SO registers only if its called in main function*/
     if(initial == 1){
         /*Save SO registers*/
-        save_reg_mem_so(16383-31, 76);
+        save_reg_mem_so(16383-31, 75);
     }    
     /*Load program data from hd to data memory only if it has runned before*/
     if(prog_runned[prog_id] == 1){
@@ -411,10 +415,19 @@ void main(){
     s_p[14] = 97;
     s_p[15] = 109;
 
+    /*Select a program*/
+    preemp[0] = 112; 
+    preemp[1] = 114;
+    preemp[2] = 101; 
+    preemp[3] = 101;
+    preemp[4] = 109;
+    preemp[5] = 112;
+
+
     /*Prescaler timer 1*/
     TIMER_CONF[2] = 1;
     /*Interrupt period timer 1*/
-    TIMER_CONF[4] = 200;
+    TIMER_CONF[4] = 5000;
 
     /*indentify programs in memory*/
     prog_qt = list_prog();
