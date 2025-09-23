@@ -1,3 +1,6 @@
+int FP_SO;
+int SP_SO;
+
 int VIDEO_MEMORY[4096];
 int INSTR_MEMORY[4096];
 int HD_MEMORY[16448];
@@ -41,6 +44,11 @@ int nf[9];
 int s_p[16];
 int finished[8];
 int preemp[6];
+int rename[6];
+int delete_msg[6];  
+int confirm_msg[7];   
+int yes_no_msg[8]; 
+int deleted_msg[7]; 
 
 
 void FinishInterrupt(){
@@ -318,36 +326,31 @@ void set_prog_swap(){
 void run(int prog_id, int preemp, int initial){
     /*Load program from hd to instruction memory*/
     loader(prog_hd_pos[prog_id] + 1, so_size, prog_size[prog_id]);
+    data_loader(16383-prog_swap_hd[curr_prog]*swap_size, so_size, prog_size[prog_id]);
     /*Printing running program */  
     println_w(running, 8);
     println_n(prog_name[prog_id]);
 
-    /*save SO registers only if its called in main function*/
-    if(initial == 1){
-        /*Save SO registers*/
-        save_reg_mem_so(16383-31, 75);
-    }    
-    /*Load program data from hd to data memory only if it has runned before*/
-    if(prog_runned[prog_id] == 1){
-        data_loader(16383-prog_swap_hd[curr_prog]*swap_size, so_size, prog_size[prog_id]);    
-    }
+    save_reg_mem_so();
+    
     if(preemp == 1){
         /*Turn TIMER on*/
         TIMER_CONF[0] = 1;
         /*Active interruptions*/
         TIMER_CONF[1] = 1;
     }
-    /*setting base registers*/
-    set_b_l_reg(0, so_size);
-    set_b_l_reg(2, 1500);
-
-    branch();
+    
+    /*setting base registers and storing return parameters*/
+    branch(so_size, 1500, 16383-prog_swap_hd[curr_prog]*swap_size-32);
 }
 
 void main(){
     int a;
     int option;
+    int confirm;
     
+    SP_SO = 0;
+    FP_SO = 0;
     output(100);
     
     swap_size = 512;
@@ -360,76 +363,118 @@ void main(){
     curr_x_term = i_column + 2;
     curr_y_term = y_start + 2;
     
-
-    so_size = 2050;
+    so_size = 2400;
     a = 0;
     selected_qt = 0;
 
     /*SO alerts*/
     /*running*/
-    running[0] = 82;
-    running[1] = 117;
-    running[2] = 110;
-    running[3] = 110;
-    running[4] = 105;
-    running[5] = 110;
-    running[6] = 103;
-    running[7] = 58;
+    running[0] = 82;   /* R */
+    running[1] = 117;  /* u */
+    running[2] = 110;  /* n */
+    running[3] = 110;  /* n */
+    running[4] = 105;  /* i */
+    running[5] = 110;  /* n */
+    running[6] = 103;  /* g */
+    running[7] = 58;   /* : */
     
     /*Finished*/
-    finished[0] = 70;
-    finished[1] = 105;
-    finished[2] = 110;
-    finished[3] = 105;
-    finished[4] = 115;
-    finished[5] = 104;
-    finished[6] = 101;
-    finished[7] = 100;
+    finished[0] = 70;  /* F */
+    finished[1] = 105; /* i */
+    finished[2] = 110; /* n */
+    finished[3] = 105; /* i */
+    finished[4] = 115; /* s */
+    finished[5] = 104; /* h */
+    finished[6] = 101; /* e */
+    finished[7] = 100; /* d */
 
     /*not found*/
-    nf[0] = 110;
-    nf[1] = 111;
-    nf[2] = 116;
-    nf[3] = 32; 
-    nf[4] = 102; 
-    nf[5] = 111; 
-    nf[6] = 117; 
-    nf[7] = 110; 
-    nf[8] = 100; 
+    nf[0] = 110;  /* n */
+    nf[1] = 111;  /* o */
+    nf[2] = 116;  /* t */
+    nf[3] = 32;   /* (space) */
+    nf[4] = 102;  /* f */
+    nf[5] = 111;  /* o */
+    nf[6] = 117;  /* u */
+    nf[7] = 110;  /* n */
+    nf[8] = 100;  /* d */
 
     /*Select a program*/
-    s_p[0] = 83;
-    s_p[1] = 101; 
-    s_p[2] = 108; 
-    s_p[3] = 101;
-    s_p[4] = 99;  
-    s_p[5] = 116; 
-    s_p[6] = 32;  
-    s_p[7] = 97;  
-    s_p[8] = 32; 
-    s_p[9] = 112; 
-    s_p[10] = 114;
-    s_p[11] = 111;
-    s_p[12] = 103;
-    s_p[13] = 114;
-    s_p[14] = 97;
-    s_p[15] = 109;
+    s_p[0] = 83;   /* S */
+    s_p[1] = 101;  /* e */
+    s_p[2] = 108;  /* l */
+    s_p[3] = 101;  /* e */
+    s_p[4] = 99;   /* c */
+    s_p[5] = 116;  /* t */
+    s_p[6] = 32;   /* (space) */
+    s_p[7] = 97;   /* a */
+    s_p[8] = 32;   /* (space) */
+    s_p[9] = 112;  /* p */
+    s_p[10] = 114; /* r */
+    s_p[11] = 111; /* o */
+    s_p[12] = 103; /* g */
+    s_p[13] = 114; /* r */
+    s_p[14] = 97;  /* a */
+    s_p[15] = 109; /* m */
 
-    /*Select a program*/
-    preemp[0] = 112; 
-    preemp[1] = 114;
-    preemp[2] = 101; 
-    preemp[3] = 101;
-    preemp[4] = 109;
-    preemp[5] = 112;
+    /*Preemption*/
+    preemp[0] = 112; /* p */
+    preemp[1] = 114; /* r */
+    preemp[2] = 101; /* e */
+    preemp[3] = 101; /* e */
+    preemp[4] = 109; /* m */
+    preemp[5] = 112; /* p */
 
+    /*Rename program*/
+    rename[0] = 114; /* r */
+    rename[1] = 101; /* e */
+    rename[2] = 110; /* n */
+    rename[3] = 97;  /* a */
+    rename[4] = 109; /* m */
+    rename[5] = 101; /* e */
+
+    /*Delete program*/
+    delete_msg[0] = 100; /* d */
+    delete_msg[1] = 101; /* e */
+    delete_msg[2] = 108; /* l */
+    delete_msg[3] = 101; /* e */
+    delete_msg[4] = 116; /* t */
+    delete_msg[5] = 101; /* e */
+
+    /*Confirm action*/
+    confirm_msg[0] = 99;  /* c */
+    confirm_msg[1] = 111; /* o */
+    confirm_msg[2] = 110; /* n */
+    confirm_msg[3] = 102; /* f */
+    confirm_msg[4] = 105; /* i */
+    confirm_msg[5] = 114; /* r */
+    confirm_msg[6] = 109; /* m */
+
+    /*Yes/No question*/
+    yes_no_msg[0] = 121; /* y */
+    yes_no_msg[1] = 101; /* e */
+    yes_no_msg[2] = 115; /* s */
+    yes_no_msg[3] = 47;  /* / */
+    yes_no_msg[4] = 110; /* n */
+    yes_no_msg[5] = 111; /* o */
+    yes_no_msg[6] = 32;  /* (space) */
+    yes_no_msg[7] = 63;  /* ? */
+
+    /*Deleted message*/
+    deleted_msg[0] = 100; /* d */
+    deleted_msg[1] = 101; /* e */
+    deleted_msg[2] = 108; /* l */
+    deleted_msg[3] = 101; /* e */
+    deleted_msg[4] = 116; /* t */
+    deleted_msg[5] = 101; /* e */
+    deleted_msg[6] = 100; /* d */
 
     /*Prescaler timer 1*/
     TIMER_CONF[2] = 1;
     /*Interrupt period timer 1*/
-    TIMER_CONF[4] = 5000;
+    TIMER_CONF[4] = 10;
 
-    /*indentify programs in memory*/
+    /*identify programs in memory*/
     prog_qt = list_prog();
 
     /*initial program names*/
@@ -446,7 +491,7 @@ void main(){
     a = 0;
     a_pos = 0;
 
-    /* Print shell  options */
+    /* Print shell options */
     while (1)
     {   
         draw_interface();
@@ -460,7 +505,7 @@ void main(){
         }
         /*UP*/
         if(option == 2){
-            if (a_pos < prog_qt) {
+            if (a_pos < prog_qt - 1) {
                 a_pos = a_pos + 1;
             }  
         }
@@ -494,6 +539,13 @@ void main(){
             }
         }
 
+        /*Rename*/
+        if(option == 13){
+            if (prog_qt > 0) {
+                println_w(rename, 6);
+                println_n(prog_name[a_pos]);
+                prog_name[a_pos] = input();
+            }
+        }
     }
-    
 }
