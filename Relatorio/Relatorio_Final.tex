@@ -1,3 +1,5 @@
+% LTeX: language=pt-BR
+
 %% abtex2-modelo-relatorio-tecnico.tex, v-1.9.6 laurocesar
 %% Copyright 2012-2016 by abnTeX2 group at http://www.abntex.net.br/ 
 %%
@@ -30,7 +32,7 @@
 \documentclass[
 	% -- opções da classe memoir --
 	12pt,				% tamanho da fonte
-	openright,			% capítulos começam em pág ímpar (insere página vazia caso preciso)
+	openany,			% capítulos começam em pág ímpar (insere página vazia caso preciso)
 	%twoside,			% para impressão em recto e verso. Oposto a oneside
 	a4paper,			% tamanho do papel. 
 	% -- opções da classe abntex2 --
@@ -50,7 +52,8 @@
 % PACOTES
 
 % ---
-% Pacotes fundamentais 
+% Pacotes fundamentais
+
 \usepackage{lmodern}			% Usa a fonte Latin Modern
 \usepackage[T1]{fontenc}		% Selecao de codigos de fonte.
 \usepackage[utf8]{inputenc}		% Codificacao do documento (conversão automática dos acentos)
@@ -119,11 +122,11 @@
 
 
 % Informações de dados para CAPA e FOLHA DE ROSTO
-\titulo{Desenvolvimento de Sistemas Computacionais
-\\Laboratório de Arquitetura de Computadores }
-\autor{ID: .......} %NAO PREENCHER
+\titulo{Desenvolvimento e modelagem do Sistema Operacional\\Laboratório de Sistemas Computacionais:
+\\Sistemas Operacionais}
+\autor{Ícaro Travain Darwich da Rocha}
 \local{São José dos Campos - Brasil}
-\data{Abril de 2017}
+\data{Outubro 2025}
 \instituicao{
   Docente: Prof. Dr. Tiago de Oliveira
   \par
@@ -132,7 +135,7 @@
   Instituto de Ciência e Tecnologia - Campus São José dos Campos
 }
 \tipotrabalho{Relatório técnico}
-\preambulo{Relatório apresentado à Universidade Federal de São Paulo como parte dos requisitos para aprovação na disciplina de Laboratório de Sistemas Computacionais: Arquitetura e Organização de Computadores.}
+\preambulo{Relatório apresentado à Universidade Federal de São Paulo como parte dos requisitos para aprovação na disciplina de Laboratório de Sistemas Computacionais: Sistemas Operacionais.}
 % ---
 
 % Configurações de aparência do PDF final
@@ -205,17 +208,9 @@
 % resumo na língua vernácula (obrigatório)
 \setlength{\absparsep}{18pt} % ajusta o espaçamento dos parágrafos do resumo
 \begin{resumo}
- Segundo a NBR6028:2003 \cite{NBR6028:2003}, o resumo deve ressaltar o
- objetivo, o método, os resultados e as conclusões do documento. A ordem e a extensão
- destes itens dependem do tipo de resumo (informativo ou indicativo) e do
- tratamento que cada item recebe no documento original. O resumo deve ser
- precedido da referência do documento, com exceção do resumo inserido no
- próprio documento. (\ldots) As palavras-chave devem figurar logo abaixo do
- resumo, antecedidas da expressão Palavras-chave:, separadas entre si por
- ponto e finalizadas também por ponto. Palavras estrangeiras devem estar em destaque como em \emph{Hardware}
-
- \noindent
- \textbf{Palavras-chaves}: latex. abntex. editoração de texto.
+Este trabalho apresenta o desenvolvimento de um sistema operacional em C– para um processador ARM, abordando sua evolução histórica e relevância tecnológica. O projeto tem como objetivo implementar funcionalidades de gerenciamento de processos, memória, arquivos e dispositivos de entrada e saída. A fundamentação teórica discute conceitos essenciais como escalonamento, paginação e o uso de registradores base e limite. A arquitetura proposta é detalhada em termos de hardware e software, incluindo as modificações realizadas no compilador e a implementação de módulos em Verilog. O funcionamento do sistema de arquivos e o algoritmo de escalonamento Round Robin são descritos, evidenciando sua aplicação prática. Por fim, são apresentados os desafios enfrentados durante o desenvolvimento e as etapas futuras necessárias para a conclusão do projeto.
+ \par \noindent
+ \textbf{Palavras-chaves}: sistema operacional, ARM, Verilog, C–, gerenciamento de processos, memória, E/S, Round Robin.
 \end{resumo}
 
 %------LISTAS SÃO OPCIONAIS---------
@@ -243,64 +238,431 @@
 
 % ----------------------------------------------------------
 \chapter{Introdução}
-Palavras estrangeiras como \emph{hardware} devem ser destacadas.
+Com a evolução da tecnologia, os sistemas computacionais foram ficando cada vez mais capazes e complexos. De 1945 até 1955 as máquinas eram  de válvulas e o seu manuseio era realizado através de cartões perfurados. Com a evolução dos trasistores em 1955 foi possível criar o primeiro sistema operacional, conhecido como GM-NAA I/O \cite{patrick2008operatingsystems} \cite{Tanenbaum2016}.
+\par A criação de sistemas operacionais surgiu a partir dos dois maiores problemas com sistemas computacionais nos anos 50: dificuldade de desenvolver softwares de qualidade e a baixa eficiência no uso do tempo de máquina. Como resultado, o número de trabalhos executados por hora aumentou 10 vezes eliminando o tempo ocioso da máquina. \cite{patrick2008operatingsystems}
+\par A partir da decada de 80 até os dias atuais, a criação de circuitos integrados em larga escala se tornou mais comum, viabilizando o computador pessoal, o sistema operacional teve um papel fundamental nessa transição do universo acadêmico para o pessoal, o uso de interfaces gráficas tornou-se comum, introduzinho o conceito de janelas, gerenciamento de arquivos, gerenciamento de processos, etc. 
+\par Todos esses avanços culminaram no que temos hoje, um mundo extremamente conectado, no qual qualquer indivíduo possui um computador móvel (smatphone) consigo o tempo todo, que é capaz de realizar bilhões de operações por segundo intercalando na execução de múltiplos processos tornando o sistema interativo e fluido. 
 
-%------------------- MODELO DE FIGURA -----------------------------
-Modelo da \autoref{fig:esquematico}:
+\chapter{Objetivos}
+\section{Geral}
+O projeto visa desenvolver um sistema operacional em C-, para um processador ARM com uma memória principal, um HD e outros dispositivos de E/S. O sistema operacional será capaz de realizar gerenciamentos dos dispositivos de E/S processos e memória. 
+\section{Específico}
+\begin{itemize}
+	\item Implementar interrupções e registradores especiais base e limite em Verilog.
+	\item Implementar unidade em verilog para mapear dispositivos de entrada e saída em memória.
+	\item Adicionar funções na linguagem C- para gerenciar as novas unidades.
+	\item Desenvolver funções de gerenciamento de vídeo e C-.
+	\item Desenvolver o shell prompt.
+	\item Desenvoler os processos de gerenciamento de memória em C-.
+	\item Implementar método para executar processos sem preempção.
+	\item Implementar algoritmo Round Robin para escalonar processos.
+\end{itemize} 
+
+
+% Fundamentação teórica
+\chapter{Fundamentação Teórica}
+O sistema operacional é descrito por Tanenbaum em \cite{Tanenbaum2016} de duas formas: Como um gerenciador de Recursos e uma máquina extendida. Para esse trabalho, a visão mais importante é um gerenciador de recursos. 
+\par Computadores modernos são consituídos por uma série de elementos, tais quais, processadores, memórias, discos, dispositivos de E/S, interfaces de rede, etc. A principal função do sistema operacional é garantir uma distribuição justa desses recursos para todos os processos, para realizar isso são necessárias diversas técnicas que serão descritas melhor abaixo.
+
+\section{Gerenciamento de processos}
+Um processo é uma abstração para um programa em execução, o qual possui: código fonte, entrada, saída e um estado. O gerenciamento desses processos se faz necessário para extrair ao máximo o potencial de processamento dos computadores.
+\subsection{Escalonamento de processos}
+O escalonamento de processos é uma função essencial do sistema operacional, ele responsável por determinar a ordem que os processos serão alocados na CPU, o algoritmo utilizado para desempenhar essa função vai variar conforme os critérios do sistema.
+\par Um desses algoritmos é Round-Robin, ele é amplamente utilizado em sistemas interativos, pois une a justiça simplicidade de implementação. A cada processo é designado um quantum, intervalo que o SO deixa o processo executar. A cada quantum o escalonador escolhe o próximo processo na fila de execução e coloca o processo atual no final da fila, essas etapas podem ser vistas na figura \ref{fig:esquematicoRR}, o processo B está sendo executado, quando se o quantum e estourado o SO escalona o processo F coloca o B no final da fila.
+\subsection{Tabela de processos}
+Os dados de todos os processos ficam armazenados em uma estrutura chamada tabela de processos, essa estrutura é utilizada para que o SO consiga gerenciar os processos, a memória e os arquivos.
+\par No gerenciamento de processos a tabela armazena Program Counter (PC), o estado do programa, priodridade, parâmetros de escalonamento, ID, dentre outros.
+
 \begin{figure}[H]
 \centering 
-\caption{Esquematico} \label{fig:esquematico}
-\includegraphics[scale=0.3]{esquematico.png}
-\legend{Fonte: Computer Organization and Design \cite{patterson2007} }
+\caption{Esquemático Round-Robin} \label{fig:esquematicoRR}
+\includegraphics[scale=1]{Anexos/round-robin.png}
+\legend{Fonte: Sistemas Operacionais Modernos \cite{Tanenbaum2016} }
+\end{figure}
+
+\section{Gerenciamento de memória}
+Para que os computadores tenham um grande armazenamento com um baixo custo se faz necessária a implementação de diversos tipos armazenamentos diferentes. Os registradores são os que possuem menor capacidade, porém maior velocidade de acesso, seguidos da memória cache, memória principal, popularmente chamada \emph{RAM} e por fim o disco magnético ou HD. Esta hierarquia está descrita na figura \ref{fig:hierarquia_mem}, do lado direito pode ser visto as capacidades típicas de armazenamento, enquanto do lado esquerdo o tempo de acesso.
+
+\begin{figure}[H]
+\centering 
+\caption{Esquemático Round-Robin} \label{fig:hierarquia_mem}
+\includegraphics[scale=1]{Anexos/hierarquia_memoria.png}
+\legend{Fonte: Sistemas Operacionais Modernos \cite{Tanenbaum2016} }
+\end{figure}
+
+\subsection{Abstração de memória}
+Expor toda a memória para um processo é perigoso, pois ele pode acessar regiões de outro processo ou até mesmo acessar regiões do sistema operacional. Para que isso não ocorra, foi necessário criar os espaços de endereçamento, um conjunto de endereços que um processo pode usar para endereçar a memória \cite{Tanenbaum2016}. Como cada programa tem seu próprio espaço, o endereço 20 de um programa não vai ser o mesmo endereço 20 de outro. A seguir será descrita a técnica de registradores base e limite.
+
+\subsection{Registradores base e registradores limites}
+Essa técnica consiste na utilização de dois registradores especiais para indicar qual deslocamento na memória um determinado programa tem.
+\par A figura \ref{fig:reg_base_lim} mostra o funcionamento dessa técnica, a segunda instrução do processo de cima é um JMP 28, sem o deslocamento adequado um programa invadiria o outro, porém quando aplicada a técnica, uma unidade especial soma esse valor com 16.384, assim o PC irá para 16.412, o que de fato deve acontecer.
+
+\begin{figure}[H]
+\centering 
+\caption{Registradores base e Registradores limite} \label{fig:reg_base_lim}
+\includegraphics[scale=0.5]{Anexos/reg_base_lim.png}
+\legend{Fonte: Sistemas Operacionais Modernos \cite{Tanenbaum2016} }
+\end{figure}
+
+\subsection{Paginação}
+A paginação é uma técnica que lida com os endereços virtuais (aqueles usados pelo programa) e endereços físicos (aqueles na memória principal) para lidar com programas maiores do que a memória principal, ela consiste na divisão do processo em partes iguais, também chamadas páginas. Quando o SO escalona um processo, apenas a página dele irá para a memória principal, economizando espaço. O gerenciamento dessas páginas é realizado em uma estrutura chamada tabela de páginas.
+\subsubsection{Swapping}
+O processo para trazer as páginas para a memória principal é chamado de swapping, para que ele ocorra o SO armazena o processo em uma região pre-determinada do disco rígido chamada partição de swap. Isso permite que mais processos estejam em execução em custa da diminuição da velocidade de execução.
+\par A figura \ref{fig:swap} mostra a execução de vários programas com o tempo, na figura (a) apenas a página A está na memória principal, em (d) o programa D é escalonado, porém a memória está cheia, assim a página A precisa realizar um \emph{swap out} (sair da memória principal) para dar lugar a D, a página A é armazenada na área de swap e é escalonada novamente em (g) para ser executada novamente. 
+
+\begin{figure}[H]
+\centering 
+\caption{Swapping} \label{fig:swap}
+\includegraphics[scale=0.4]{Anexos/swapping.png}
+\legend{Fonte: Sistemas Operacionais Modernos \cite{Tanenbaum2016} }
+\end{figure}
+
+\subsubsection{Mapas de bits}
+O mapa de bits é uma técnica utilizada pelo windows para gerenciar a memória livre, nela a memória principal é dividida em frações. Caso aquele trecho esteja ocupado uma região em uma matriz é marcada 1, caso contrário é 0, esse processo pode ser visto na figura \ref{fig:mapaBit}.
+\begin{figure}[H]
+\centering 
+\caption{Swapping} \label{fig:mapaBit}
+\includegraphics[scale=0.5]{Anexos/mapa_bit.png}
+\legend{Fonte: Sistemas Operacionais Modernos \cite{Tanenbaum2016} }
+\end{figure}
+
+\section{Gerenciamento de sistemas de arquivos}
+O gerenciamento de arquivos é a parte do sistema operacional que lida com a abstração do gerenciamento de informações de longo prazo no computador. A abordagem a seguir mostra como esse gerenciamento é apresentado ao usuário.
+
+\subsection{Estruturas de arquivos}
+Por definição, arquivos são unidades lógicas de informações criadas por processos e eles podem ser estruturados de três maneiras
+\begin{itemize}
+	\item Sequência desestruturada de bytes: O SO não se importa com o conteúdo, para ele tudo é apenas uma sequência de bytes. Esse modelo é utilizado tanto pelo UNIX quanto pelo Windows e ele oferece uma máxima flexibilidade no manejo dos dados.
+	\item Sequência de arquivos de tamanho fixo: O arquivo é visto como uma coleção de registros com uma estrutura interna.
+	\item Estrutura em árvores: O arquivo é organizado como uma árvore de registros, que podem ter tamanhos variáveis, permitindo a busca rápida por um campo-chave específico
+\end{itemize}
+
+Os três tipos de estruturas pode ser visto na figura \ref{fig:est_arq} respectivamente.
+
+\begin{figure}[H]
+\centering 
+\caption{Três tipos de estruturas de arquivos} \label{fig:est_arq}
+\includegraphics[scale=0.6]{Anexos/estrutura de arquivos.png}
+\legend{Fonte: Sistemas Operacionais Modernos \cite{Tanenbaum2016} }
+\end{figure}
+
+\subsection{Tipos de arquivos}
+Arquivos regulares são aqueles que contém as informações dos usuários, eles podem ser divididos em:
+\begin{itemize}
+	\item Arquivos ASCII: São caracterizados por serem listas de textos fáceis de serem visualizados, podem ser abertos por qualquer editor de texto. 
+	\item Arquivos Binários: Possuem uma estrutura bem definida e só podem ser lidos pelos programas que os usam. Esses arquivos podem ter cabeçalhos com o tamanho do programa, tabelas de textos, dentre outras seções que podem ser vistas na figura \ref{fig:arq_exec}.
+\end{itemize}
+
+\begin{figure}[H]
+\centering 
+\caption{Estrutura arquivo executável} \label{fig:arq_exec}
+\includegraphics[scale=0.6]{Anexos/estrutura_programas executáveis.png}
+\legend{Fonte: Sistemas Operacionais Modernos \cite{Tanenbaum2016} }
 \end{figure}
 
 
-%------------------- MODELO DE TABELA -----------------------------
-Modelo da \autoref{tab:Instr3OP}:
-\begin{table}[htb]
-\centering
-\ABNTEXfontereduzida
-\caption{Exemplo de um formato de Instruções} \label{tab:Instr3OP}
-\begin{tabular}{r|p{2cm}|p{1.7cm}|p{1.7cm}|p{1.7cm}|p{3cm}} 
-\textbf{Tamanho (bits)} & 6 & 5 & 5 & 5 & 11 \\ \hline
-\textbf{Campo} & OPcode & Reg1 & Reg2 & Reg3 & Blank \\ \hline
-\textbf{Bits} & 31 - 26 & 25 - 21 & 20 - 16 & 15 - 11 & 10 - 0\\
-\end{tabular}
-\legend{Fonte: O Autor}
-\end{table}
+Existem também os arquivos especiais de blocos, usados para modelar discos, arquivos especiais de caracteres, utilizados para modelar dispositivos como terminais e impressoras e por fim os diretórios que serão tratados na seção abaixo.
 
-Como utilizar \textbf{Anexos}
-Material que não seja de autoria própria que traga maiores detalhes de algo utilizado no decorrer do relatório
+\subsection{Diretórios}
+Diretórios são arquivos capazes de controlar o sistema de arquivos, eles são comumente chamadas pastas. Os diretórios podem ser de nível único ou hierárquico.
+\par Nos diretórios de nível único, todos os arquivos estão contidos em um único diretório, uma ilustração pode vista na figura \ref{fig:dir_unico}.
 
-Como utilizar \textbf{Apêndices}
-Material de autoria própria que traga maiores detalhes e que não seja essencial no decorrer do relatório.
+\begin{figure}[H]
+\centering 
+\caption{Sistema de diretórios de nível único} \label{fig:dir_unico}
+\includegraphics[scale=1.3]{Anexos/diretorio_nivel_unico.png}
+\legend{Fonte: Sistemas Operacionais Modernos \cite{Tanenbaum2016} }
+\end{figure}
 
-Modos de comandos $\backslash$ref\\
-$\backslash$ref: \ref{fig:esquematico}\\
-$\backslash$nameref: \nameref{fig:esquematico}\\
-$\backslash$autoref: \autoref{fig:esquematico}\\
+ 
+\par Já os diretórios com estrutura hierárquica surgiram da necessidade de agrupar arquivos relacionados, eles permitem que o usuário crie diretórios e subdiretórios em uma estrutura de árvore facilitando a organização de arquivos, esse é o tipo mais comum utilizado atualmente e ele está descrito na figura \ref{fig:dir_hierarq}
 
-Existe uma forma de inserir arquivos de códigos diretamente no latex, verificar a formatação nas linhas 70 a 93 do código latex e a inserção feita do código \nameref{code:BinToBCD2.v} no \autoref{code:BinToBCD2.v} 
+\begin{figure}[H]
+\centering 
+\caption{Sistema de diretórios em árvore} \label{fig:dir_hierarq}
+\includegraphics[scale=0.5]{Anexos/Sistema_hierarquivo.png}
+\legend{Fonte: Sistemas Operacionais Modernos \cite{Tanenbaum2016} }
+\end{figure}
 
-\chapter[Objetivos]{Objetivos}
-\section{Geral}
-Descrever o objetivo geral do projeto
-\section{Específico}
-Descrever com detalhes os objetivos da etapa atual.
 
-\chapter{Fundamentação Teórica}
 
+\subsection{Operações com arquivos}
+Os sistemas operacionais também oferecem uma série de recursos para manipular os arquivos, alguns deles são:
+\begin{itemize}
+	\item Create: Cria um arquivo sem dados.
+	\item Delete: Apaga um arquivo do sistema
+	\item Open: Permite que o sistema busque os atributos do disco para a memória principal.
+	\item Rename: Torna possível renomear um determinado arquivo
+\end{itemize}
+
+
+\section{Gerenciamento de dispositivos de E/S}
+As unidades de entrada e saída são compostas por dois componentes: os mecânicos e os eletrônicos, os componentes mecânicos são o dispositivo físico, por exemplo, o disco, teclado, monitor, etc. 
+\par Já os Controladores são chips que tornam possível a comunicação do sistema operacional com os componentes mecânicos. Controladores atuais usam interfaces padronizadas (como SATA, SCSI, USB) que permitem a produção modular de dispositivos e adaptadores por diferentes empresas.
+
+\subsection{Técnicas de escrita em controladores}
+Cada controlador possui registradores que controlam o seu funcionamento, uma das possíveis maneiras escrever nesses registradores é mapear eles em memória, essa abordagem adiciona uma versatilidade ao SO, que agora pode escrever drivers com comandos simples de escrita na memória: LDR, STR.
+\par A técnica de E/S baseada em portas é uma técnica mais antiga, porém ainda utilizada, diferente de mapear em memória, nessa é necessário criar instruções específicas para aquele controlador, um exemplo são instruções IN e OUT.
+\subsection{Drivers}
+Drivers são códigos geralmente disponibilizados pelos fabricantes capazes de transformar os comandos abstratos do sistema operacional em comandos concretos para os registradores do controlador do dispositivo. 
+\subsection{Entrada e saída programada}
+A entrada e saída programa, também chamada de polling, é a forma mais comum de comunicação entre a CPU e um módulo de entrada e saída.
+\par Neste método a CPU participa de todo o processo de transferência de dados. O ciclo dela funciona da seguinte maneira.
+\par A figura \ref{fig:E/S_prog} mostra a impressão de caracteres com E/S programada, em (a) a cadeia de caracteres é copiada para um buffer no espaço de núcleo. Em (b) e (c), o dispositivo processa o dado e gera uma interrupção para sinalizar que está pronto. O driver do núvloe, ao recever a interrupção, envia o próximo dados da cadeira, permitindo que a CPU execute outras tarefas no intervalo, ao invés de ficar esperando ociosamente.
+
+\begin{figure}[H]
+\centering 
+\caption{Impressão de caracteres com E/S programada} \label{fig:E/S_prog}
+\includegraphics[scale=0.7]{Anexos/Impressão_caracteres_programada.png}
+\legend{Fonte: Sistemas Operacionais Modernos \cite{Tanenbaum2016} }
+\end{figure}
+
+\subsection{Acesso direto à memória (DMA)}
+Apesar de simples, a E/S programada gera um uso intenso da CPU, pois gera uma interrupção a cada transferência de caracteres ou palavras. Para corrigir esse gargalo foi introduzido um novo controlado, chamado \emph{Direct Memory acess} (DMA). 
+\par Na figura \ref{fig:dma} o processo inicia em (1) com a CPU controlando o controlador de DMA, em (2) ele solicita o acesso ao barramento da memória, (3) ele assume o acesso a memória e transfere os dados, (4) o controlador gera uma interrupção para a CPU sinalizando que a transferência foi concluída.
+
+
+\begin{figure}[H]
+\centering 
+\caption{Funcionamento do DMA} \label{fig:dma}
+\includegraphics[scale=0.7]{Anexos/DMA.png}
+\legend{Fonte: Sistemas Operacionais Modernos \cite{Tanenbaum2016} }
+\end{figure}
 
 \chapter{Desenvolvimento}
+Nessa seção será descrita a contrução do Sistema operacional com linguagem C- utilizando o compilador desenvolvido durante a disciplina de laboratório de sistemas computacionais: Compiladores e as modificações feitas no datapath do processador oringinal.
+
+\section{Processador Alvo}
+O processador alvo, baseado na arquitetura ARM trabalha em single core com uma frequência de 1MHz. A figura \ref{fig:Datapath} mostra como o caminho de dados está estruturado, as diversas cores representam os diferentes tipos de iformações que passam pelo processador.
+
+\begin{figure}[H]
+\centering 
+\caption{Datapath} \label{fig:Datapath}
+\graphicspath{ {./Imagens/} } 
+\includegraphics[scale=0.09]{Anexos/Datapath.png}
+\legend{Fonte: O Autor (2024) }
+\end{figure}
 
 
-\chapter{Resultados Obtidos e Discussões}
+
+\section{Funcionalidades do SO}
+As diferentes funcionalidades implementadas serão descritas abaixo, destacando as técnicas utilizadas, assim como modificações que foram necessárias implementar no compilador e no processador.
+\subsection{Gerenciamento de E/S}
+
+A comunicação entre o processador e seus periféricos é um pilar fundamental do sistema operacional. A estratégia adotada foi a de \textbf{entrada e saída (E/S) mapeada em memória}, complementada por instruções específicas para operações de E/S por portas. Esta abordagem híbrida oferece versatilidade, permitindo que os registradores de controle dos dispositivos sejam acessados como posições de memória comuns, através de instruções como \texttt{LDR} (Load) e \texttt{STR} (Store), o que simplifica a implementação de drivers de dispositivo e a geração de código pelo compilador.
+
+\subsubsection{Modificações de Hardware}
+
+Para suportar as funcionalidades exigidas pelo sistema operacional, a arquitetura de hardware foi estendida. As principais modificações foram:
+
+\begin{itemize}
+    \item \textbf{Adição de um Disco Rígido (HD):} Um módulo de memória não volátil (\texttt{hd.v}) foi integrado para armazenamento persistente de dados e programas.
+    \item \textbf{Memória de Instruções como RAM:} A memória de instruções, originalmente uma ROM, foi substituída por uma RAM de dupla porta (\texttt{memoria\_instrucoes.v}). Isso permite que o sistema operacional carregue e modifique programas em tempo de execução.
+    \item \textbf{Timers e Controle de Clock:} O sistema de clock foi aprimorado com um divisor de frequência (\texttt{div\_clock.v}) que gera sinais de tempo para sincronizar a CPU com periféricos de diferentes velocidades.
+    \item \textbf{Memory Selector:} Essa unidade foi adicionada para redirecionar os sinais com diferentes intervalos de endereços.
+\end{itemize}
+
+\par Com as novas implementações o datapath do gerenciador de memória ficou estruturado como na figura \ref{fig:mem_sel}
+
+
+\begin{figure}[H]
+\centering 
+\caption{Datapath gerenciamento de arquivos} \label{fig:mem_sel}
+\graphicspath{ {./Imagens/} } 
+\includegraphics[scale=0.5]{Anexos/memory_selector.png}
+\legend{Fonte: O Autor (2024) }
+\end{figure}
+
+
+
+\par Todos os dispositivos mapeados em memória são gerenciados pelo módulo decodificador \texttt{memory\_selector.v}. Este componente de hardware, apresentado no Código-Fonte \ref{lst:mem_selector}, interpreta os 4 bits mais significativos do barramento de endereço (\texttt{addr[13:10]}) para rotear as operações de leitura e escrita ao periférico correto.
+
+\begin{lstlisting}[language=Verilog, caption={Lógica de decodificação de endereço no módulo \texttt{memory\_selector.v}.}, label={lst:mem_selector}]
+wire [3:0] select_bits = addr[13:10];
+
+always @(*) begin
+    case (select_bits)
+        /* Bloco 0-1: 0x0000 - 0x07FF -> Memoria RAM (2KB) */
+        4'b0000, 4'b0001: begin
+            memWrite_ram = memWrite;
+            io_addr      = {21'b0, addr[10:0]};
+            if (memToReg) outMemReg = 2'b01;
+        end
+        
+        /* Bloco 2-3: 0x0800 - 0x0FFF -> Memoria de Instrucoes (2KB) */
+        4'b0010, 4'b0011: begin
+            memWrite_instruct = memWrite;
+            io_addr           = addr - 2048;
+        end
+        
+        /* Bloco 4-11: 0x1000 - 0x2FFF -> Memoria de Video (8KB) */
+        4'b0100, 4'b0101, ...: begin
+            memWrite_video = memWrite;
+            io_addr        = addr - 4096;
+        end
+        
+        /* Bloco 12-15: 0x3000 - 0x3FFF -> Memoria HD (4KB) */
+        4'b1100, 4'b1101, ...: begin
+            memWrite_hd = memWrite;
+            io_addr     = addr - 12288;
+            if (memToReg) outMemReg = 2'b11;
+        end
+    endcase
+end
+\end{lstlisting}
+
+\paragraph{Modificações no Compilador}
+
+O compilador da linguagem C-- é o responsável por abstrair o acesso a esses periféricos. Ele utiliza constantes pré-definidas para os endereços base de cada dispositivo, como visto no Código-Fonte \ref{lst:globals_h}, garantindo que o código de alto nível seja traduzido corretamente para as operações de baixo nível.
+
+\begin{lstlisting}[language=C, caption={Definição dos endereços base dos periféricos no compilador.}, label={lst:globals_h}]
+#define VIDEO_BASE 4096
+#define HD_BASE 12288
+#define INSTR_BASE 2048
+\end{lstlisting}
+
+Quando uma operação de armazenamento (\texttt{STORE}) em um periférico mapeado é encontrada no código intermediário, o gerador de assembly produz as instruções necessárias para calcular o endereço absoluto (base + deslocamento) e realizar a escrita. O Código-Fonte \ref{lst:asm_gen} exemplifica como o acesso à \texttt{VIDEO\_MEMORY} é traduzido.
+
+\begin{lstlisting}[language=C, caption={Tradução da operação \texttt{STORE} para assembly.}, label={lst:asm_gen}]
+case STORE: {
+    if (strcmp(tac->op1, "VIDEO_MEMORY") == 0) {
+        fprintf(arquivoSaida, "    ; Armazenando em VIDEO_MEMORY\n");
+        emit_movi(arquivoSaida, "Rad", VIDEO_BASE);
+        fprintf(arquivoSaida, "    ADD Rad, Rad, %s\n", reg_op2);
+        fprintf(arquivoSaida, "    STR %s, [Rad, #0]\n", reg_res);
+    }
+    /* ... outros casos ... */
+}
+\end{lstlisting}
+
+Adicionalmente, o processador implementa as instruções \texttt{IN} e \texttt{OUT} para E/S baseada em portas. Estas são decodificadas diretamente pela Unidade de Controle (\texttt{unidade\_controle.v}), que ativa sinais específicos para gerenciar a comunicação com periféricos não mapeados. Como demonstrado no Código-Fonte \ref{lst:u_controle}, a unidade de controle também gerencia o sinal \texttt{sel\_clock} para sincronizar a CPU com a velocidade do dispositivo de E/S durante essas operações.
+
+\begin{lstlisting}[language=Verilog, caption={Decodificação das instruções \texttt{IN} e \texttt{OUT} na Unidade de Controle.}, label={lst:u_controle}]
+2'b11 :begin
+    case (controle[3:0])
+        /* IN */
+        4'b0001 : begin
+            regWrite = 1;
+            sel_clock = 2'b10;
+        end
+        /* OUT */
+        4'b0010 : begin
+            regWrite = 0;
+            sel_clock = 2'b01;
+        end
+    endcase
+end
+\end{lstlisting}
+\subsection{Gerenciamento de memória}
+
+O sistema operacional desenvolvido implementa uma série de técnicas para criar abstrações de memória e proteger os processos, utilizando como base as modificações de hardware realizadas no processador alvo.
+
+\subsubsection{Hierarquia de Memória e Abstração por Mapeamento}
+
+O sistema trabalha com uma hierarquia de memória que inclui registradores, memória principal (RAM) e um disco rígido (HD) para armazenamento secundário. Para gerenciar essa estrutura, a estratégia adotada foi a de \textbf{entrada e saída (E/S) mapeada em memória}.
+
+Essa abordagem trata os diferentes dispositivos de armazenamento e periféricos como se fossem posições em um único mapa de memória. A implementação desta funcionalidade é centralizada no módulo Verilog \texttt{memory\_selector.v}. Este componente de hardware decodifica os 4 bits mais significativos do barramento de endereço (\texttt{addr[13:10]}) para selecionar o dispositivo correto, roteando as operações de leitura e escrita para a região de memória apropriada, conforme o mapeamento abaixo:
+
+\begin{itemize}
+    \item \textbf{0x0000 - 0x07FF:} Memória RAM de dados (2KB).
+    \item \textbf{0x0800 - 0x0FFF:} Memória de Instruções (2KB), implementada como uma RAM.
+    \item \textbf{0x1000 - 0x2FFF:} Memória de Vídeo (8KB).
+    \item \textbf{0x3000 - 0x3FFF:} Disco Rígido (HD) (4KB).
+\end{itemize}
+
+O compilador da linguagem C-- abstrai esses endereços físicos através de constantes pré-definidas, como \texttt{VIDEO\_BASE} e \texttt{HD\_BASE}, permitindo que o código de alto nível seja traduzido em instruções \texttt{LDR} e \texttt{STR} que acessam os endereços absolutos corretos.
+
+\subsubsection{Proteção de Memória com Registradores Base e Limite}
+
+Quando um processo é executado, uma unidade de hardware especializada soma o valor do registrador base a cada endereço de memória gerado, convertendo o endereço lógico do programa em um endereço físico na memória principal.
+
+\subsubsection{Suporte a Memória Virtual com Swapping}
+
+Para permitir que mais processos possam ser mantidos em execução do que a memória principal fisicamente suporta, foram realizadas modificações estruturais no hardware que viabilizam a técnica de \textbf{swapping}. As duas alterações mais significativas foram:
+
+\begin{enumerate}
+    \item \textbf{Integração de um Disco Rígido (\texttt{hd.v}):} Um módulo de HD foi adicionado para servir como armazenamento secundário. Isso cria uma área de troca (\textit{swap partition}), para onde o sistema operacional pode mover processos inteiros que não estão em execução.
+    \item \textbf{Conversão da Memória de Instruções para RAM:} A memória de instruções, originalmente uma ROM, foi substituída por uma RAM de dupla porta (\texttt{memoria\_instrucoes.v}). Esta mudança é fundamental, pois permite ao sistema operacional carregar, descarregar e modificar programas em tempo de execução, uma condição necessária para implementar o swapping.
+\end{enumerate}
+
+Com essa arquitetura, quando o SO precisa executar um novo processo, mas a memória está cheia, ele pode selecionar um processo inativo na memória principal e transferi-lo para a área de swap no disco (operação de \textit{swap out}). O espaço liberado pode então ser usado para carregar o novo processo (operação de \textit{swap in}), aumentando o grau de multiprogramação do sistema.
+
+
+\subsection{Gerenciamento de processos}
+A execução de programas foi dividida em duas categorias: sem preempção e com preempção. O algoritmo de escalonamento escolhido para ser implementado foi o Round Robin.
+
+\subsubsection{Execução sem Preempção}
+No modo de execução sem preempção, o programa, uma vez iniciado, detém o controle da CPU até sua finalização. A implementação deste fluxo ocorre da forma detalhada no diagrama \ref{fig:s_preemp}.
+
+\begin{figure}[H]
+\centering 
+\caption{Diagrama de atividade Execução sem preempção} \label{fig:s_preemp}
+\graphicspath{ {./Imagens/} } 
+\includegraphics[scale=0.6]{Anexos/sem_preemp.png}
+\legend{Fonte: O Autor (2024) }
+
+
+
+
+\subsubsection{Execução com Preempção e Escalonamento Round-Robin}
+A execução com preempção é ativada quando mais de um arquivo é selecionado. O fluxo de informações que ocorrem para executar os programas pode ser visualizado na figura \ref{code:BinToBCD2.v}.
+
+
+\end{figure}
+\begin{figure}[H]
+\centering 
+\caption{Diagrama de atividade Execução com preempção} \label{fig:s_preemp}
+\graphicspath{ {./Imagens/} } 
+\includegraphics[scale=0.3]{Anexos/com_preemp.png}
+\legend{Fonte: O Autor (2024) }
+\end{figure}
+
+
+\subsection{Gerenciamento de sistemas de arquivos}
+O gerenciamento de arquivos no sistema operacional implementado foca na abstração e manipulação dos programas armazenados no disco rígido. A abordagem adotada simplifica o sistema de arquivos para se adequar às necessidades do SO, tratando cada programa como um arquivo individual em uma estrutura não hierárquica.
+
+\subsubsection{Estrutura de Arquivos no Disco}
+O sistema de arquivos foi implementado sobre o módulo de disco rígido (\texttt{hd.v}). A estrutura adotada se alinha ao modelo de \textbf{sequência desestruturada de bytes}, onde o sistema operacional não impõe uma estrutura interna aos arquivos (programas), mas os gerencia como blocos contíguos de dados.
+
+Cada programa é armazenado no HD em um formato simples: a primeira palavra de 32 bits do bloco indica o tamanho total (em palavras) do código do programa que se segue. O restante do bloco contém as instruções binárias do programa. Os programas são armazenados sequencialmente, um após o outro, a partir do endereço inicial do disco.
+
+\subsubsection{Manipulação de Arquivos}
+As operações de manipulação de arquivos são realizadas pelo sistema operacional para gerenciar o ciclo de vida dos programas. As principais funcionalidades são a listagem e a renomeação de programas, que funcionam como as operações análogas em um sistema de arquivos tradicional.
+
+\paragraph{Renomeação de Programas}
+O sistema operacional oferece ao usuário a opção de renomear os programas através do shell interativo. Diferente de um sistema de arquivos convencional, o "nome" do arquivo não é armazenado no disco junto com os dados do programa. Em vez disso, o SO mantém um vetor em memória, \texttt{prog\_name[]}, que associa um nome a cada programa listado.
+
+A operação de renomear, presente no laço principal da função \texttt{main()}, simplesmente atualiza o valor neste vetor para o programa atualmente selecionado, como ilustrado no Código \ref{lst:rename_prog}. A alteração é, portanto, lógica e persiste apenas enquanto o sistema operacional está em execução.
+
+\begin{lstlisting}[language=C, caption={Trecho da função main que implementa a renomeação.}, label={lst:rename_prog}]
+/*Rename*/
+if(option == 13){
+    if (prog_qt > 0) {
+        println_w(rename, 6);
+        println_n(prog_name[a_pos]);
+        prog_name[a_pos] = input();
+    }
+}
+\end{lstlisting}
+
+
+% \chapter{Resultados Obtidos e Discussões}
 
 
 \chapter{Considerações Finais}
 
+Até o momento, já foram definidos todas as tecnologias que serão utilizadas para implementar o sistema operacional e a maior parte dos módulos em verilog também já foram implementados, porém com alguns bugs que precisam ser corrigidos.
 
+Os próximos passos para a implementação do trabalho serão:
 
+\begin{itemize}
+    \item \textbf{Depuração do Módulo \texttt{dual\_timer.v}:} Uma investigação mais aprofundada no temporizador é necessária para garantir a o correto funcionamento da geração de interrupções.
+    \item \textbf{Simplificação dos Registradores Base e Limite:} A implementação atual possui diversas funcionalidades que podem estar causando bugs no sistema, tais como registradores para mudar os registradores base e limite.
+    \item \textbf{Iniciar a implementação do shell Prompt:} Ainda é necessário estruturar como será a iplementação da interface com o usuário.
+    \item \textbf{Comandos para modificar arquivos:} Ainda é necessário implementar as funções de deletar e adicionar outros binários no sistema. 
+\end{itemize}
+
+A principal dificuldade encontrada foi a depuração do sistema integrado. A ausência de ferramentas de depuração avançadas para a interação hardware-software exigiu uma abordagem metódica, combinando simulação de formas de onda em Verilog com execuções com diferentes frequências de clock.
 % ---
 % Finaliza a parte no bookmark do PDF
 % para que se inicie o bookmark na raiz
@@ -331,7 +693,6 @@ Descrever com detalhes os objetivos da etapa atual.
 
 % Imprime uma página indicando o início dos apêndices
 \partapendices
-
 % ----------------------------------------------------------
 \chapter{BinToBCD2.v}
 \label{code:BinToBCD2.v}

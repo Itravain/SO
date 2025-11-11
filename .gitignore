@@ -3,5 +3,4 @@ Relatorio/*
 
 # Exceto os arquivos .tex, .pdf e .bib
 !Relatorio/*.tex
-!Relatorio/*.pdf
 !Relatorio/*.bib

@@ -527,15 +527,21 @@ void main(){
                 println_w(s_p, 16);
             }
             else{
-                if (selected_qt == 1) {
-                    /* Load program */
-                    run(next_exec_p(), 0, 1);
+                /* Load program */
+                next_exec_p();
+                set_prog_swap();
+                loader(prog_hd_pos[curr_prog] + 1, so_size, prog_size[curr_prog]);
+                set_b_l_reg(0, 0);
+                set_b_l_reg(2, 0);
+                
+                if (selected_qt > 1) {
+                    /*Turn TIMER on*/
+                    TIMER_CONF[0] = 1;
+                    /*Active interruptions*/
+                    TIMER_CONF[1] = 1;
                 }
-                /*Multiple programs*/
-                else{    
-                    set_prog_swap();           
-                    run(next_exec_p(), 1, 1);
-                }
+                branch(so_size, 1500, 16383-prog_swap_hd[curr_prog]*swap_size-32);
+                
             }
         }
 
