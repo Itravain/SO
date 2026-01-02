@@ -4,6 +4,10 @@ int HD_MEMORY[16448];
 int RAM_MEMORY[2048];
 int TIMER_CONF[256];
 
+/*so variables*/
+int so_sp;
+int so_fp;
+
 /*arrays to manage program specs*/
 int prog_hd_pos[11];
 int prog_size[11];
@@ -43,15 +47,16 @@ int finished[8];
 
 
 void FinishInterrupt(){
-    /*setting base registers*/
-    set_b_l_reg(0, 0);
-    set_b_l_reg(2, 0);
-    /*Turn off TIMER*/
-    TIMER_CONF[0] = 0;
-    /*Turn off INTERRUPTIONS*/
+    /*Turn off base registers*/
+    set_b_l_reg();
+
     output(888);
-    load_reg(16384-32);
+    load_reg_mem_so();
+    
+    
     println_w(finished, 8);
+
+
     selected_qt = selected_qt - 1;
     selected[curr_prog] = 0;
     /*mark program as fineshed to run again later*/
@@ -60,15 +65,13 @@ void FinishInterrupt(){
     if(selected_qt > 0){
         run(next_exec_p(), 1, 0);
     }
-    TIMER_CONF[0] = 0;
-    TIMER_CONF[1] = 0;
-    load_reg(16384-32);
+    /*load_reg(16384-32);*/ 
+    output(889);
 }
 
 void ClockInterrupt(){
     /*setting base registers*/
-    set_b_l_reg(0, 0);
-    set_b_l_reg(2, 0);
+    set_b_l_reg();
     /*Turn off TIMER*/
     TIMER_CONF[0] = 0;
     /*Turn off INTERRUPTIONS*/
@@ -76,7 +79,7 @@ void ClockInterrupt(){
    
 
     /*Save program registers*/
-    save_reg_mem(calculate_hd_pos(1) , 0);
+    save_reg_mem(calculate_hd_pos(1), 0);
     /*Save program data*/
     save_data(calculate_hd_pos(0), so_size, data_size);
 
@@ -187,7 +190,6 @@ void draw_interface(){
     draw_line(x_start, y_start, i_height, 1);
     draw_line(x_start + i_width, y_start, i_height+1, 1);
     draw_line(i_column, y_start, i_height, 1);
-
 
     /*Draw arrow*/
     print_char_at(x_start+3, y_start + 3 + 2 * l_a_pos, 0);
@@ -313,31 +315,38 @@ void set_prog_swap(){
 
 void run(int prog_id, int preemp, int initial){
     /*Load program from hd to instruction memory*/
+    
+    /*Change SO size only in Verilog files.*/
+    
     loader(prog_hd_pos[prog_id] + 1, so_size, prog_size[prog_id]);
+    output(prog_hd_pos[prog_id] + 1);
+    output(prog_size[prog_id]);
+
+
     /*Printing running program */  
     println_w(running, 8);
     println_n(prog_name[prog_id]);
+    
+
 
     /*save SO registers only if its called in main function*/
     if(initial == 1){
         /*Save SO registers*/
-        save_reg_mem_so(16383-31, 72);
+        save_reg_mem_so();
     }    
     /*Load program data from hd to data memory only if it has runned before*/
     if(prog_runned[prog_id] == 1){
         data_loader(16383-prog_swap_hd[curr_prog]*swap_size, so_size, prog_size[prog_id]);    
     }
     if(preemp == 1){
-        /*Turn TIMER on*/
+        /*Turn on TIMER */
         TIMER_CONF[0] = 1;
-        /*Active interruptions*/
-        TIMER_CONF[1] = 1;
     }
     /*setting base registers*/
-    set_b_l_reg(0, so_size);
-    set_b_l_reg(2, so_size);
-
+    set_b_l_reg();
+    
     branch();
+    output(1);
 }
 
 void main(){
@@ -356,7 +365,6 @@ void main(){
     curr_x_term = i_column + 2;
     curr_y_term = y_start + 2;
     
-
     so_size = 1850;
     a = 0;
     selected_qt = 0;
