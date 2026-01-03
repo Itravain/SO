@@ -8,6 +8,14 @@ int TIMER_CONF[256];
 int so_sp;
 int so_fp;
 
+int temp_prog_reg[32];
+
+
+/*hardware specs*/
+int hd_size;
+int main_mem_size;
+int ins_mem_size;
+
 /*arrays to manage program specs*/
 int prog_hd_pos[11];
 int prog_size[11];
@@ -52,15 +60,14 @@ void FinishInterrupt(){
 
     output(888);
     load_reg_mem_so();
-    
-    
+     
     println_w(finished, 8);
-
 
     selected_qt = selected_qt - 1;
     selected[curr_prog] = 0;
     /*mark program as fineshed to run again later*/
     prog_runned[curr_prog] = 0;
+    curr_prog = curr_prog + 1;
     /*If there are programs to run*/
     if(selected_qt > 0){
         run(next_exec_p(), 1, 0);
@@ -70,28 +77,22 @@ void FinishInterrupt(){
 }
 
 void ClockInterrupt(){
-    /*setting base registers*/
-    set_b_l_reg();
-    /*Turn off TIMER*/
-    TIMER_CONF[0] = 0;
-    /*Turn off INTERRUPTIONS*/
-    TIMER_CONF[1] = 0;
-   
-
+    /*setting base registers on gerador_assembly*/
     /*Save program registers*/
-    save_reg_mem(calculate_hd_pos(1), 0);
+    load_reg_mem_so();
+
+    /*Save registers from main memory to hd*/
+    
     /*Save program data*/
-    save_data(calculate_hd_pos(0), so_size, data_size);
+    save_data();
 
     /*Mark program as runned before*/
     prog_runned[curr_prog] = 1;
-    
+    curr_prog = curr_prog + 1;
     /*Interruption messsage*/
     output(777);
     
     /*Choose the next schedule program*/
-    next_exec_p();
-    
     run(next_exec_p(), 1, 0);
 }
 
@@ -99,14 +100,6 @@ void PrintInterrupt(){
     output(1);
 }
 
-int calculate_hd_pos(int reg){
-    int res;
-    res = 16383-prog_swap_hd[curr_prog]*swap_size+1;
-    if(reg == 1){
-        res = res - 32;
-    }
-    return res;
-}
 
 void print_char_at(int x, int y, int char_code) {
     if (y < 60) {
@@ -234,23 +227,48 @@ void loader(int initial_hd_addr, int ini_inst_mem_addr, int program_size){
 }
 
 /*Load program data from hd to memory*/
-void data_loader(int initial_hd_addr, int ini_mem_addr, int program_size){
+void data_loader(){
     int pos;
+    int initial_hd_addr;
     pos = 0;
 
-    while (pos < program_size){
-        RAM_MEMORY[ini_mem_addr + pos] = HD_MEMORY[initial_hd_addr + pos]; 
+    initial_hd_addr = hd_size - (curr_prog+1) * swap_size;
+
+    /*load registers to temporary space*/
+    while (pos < 32){
+        temp_prog_reg[pos] = HD_MEMORY[initial_hd_addr + pos];
+        
+        pos = pos + 1;
+    }
+    pos = 0;
+    initial_hd_addr = initial_hd_addr + 32;
+    /*load data from hd to main memory*/
+    while (pos < data_size){
+        RAM_MEMORY[1024 + pos] = HD_MEMORY[initial_hd_addr + pos]; 
         
         pos = pos +1;
     }
 }
 
-void save_data(int initial_hd_addr, int ini_inst_mem_addr, int program_size){
+/*Save temporary registers and program data*/
+void save_data(){
     int pos;
+    int initial_hd_addr;
     pos = 0;
 
-    while (pos < program_size){
-        HD_MEMORY[ini_inst_mem_addr + pos] = RAM_MEMORY[initial_hd_addr + pos]; 
+    initial_hd_addr = hd_size - (curr_prog+1) * swap_size;
+
+    /*Save registers*/
+    while (pos < 32){
+        HD_MEMORY[initial_hd_addr + pos] = temp_prog_reg[pos];
+        
+        pos = pos + 1;
+    }
+    /*Save memory data*/
+    pos = 0;
+    initial_hd_addr = initial_hd_addr + 32;
+    while (pos < data_size){
+        HD_MEMORY[initial_hd_addr + pos] = RAM_MEMORY[1024 + pos]; 
         
         pos = pos +1;
     }
@@ -319,14 +337,10 @@ void run(int prog_id, int preemp, int initial){
     /*Change SO size only in Verilog files.*/
     
     loader(prog_hd_pos[prog_id] + 1, so_size, prog_size[prog_id]);
-    output(prog_hd_pos[prog_id] + 1);
-    output(prog_size[prog_id]);
-
 
     /*Printing running program */  
     println_w(running, 8);
     println_n(prog_name[prog_id]);
-    
 
 
     /*save SO registers only if its called in main function*/
@@ -336,17 +350,18 @@ void run(int prog_id, int preemp, int initial){
     }    
     /*Load program data from hd to data memory only if it has runned before*/
     if(prog_runned[prog_id] == 1){
-        data_loader(16383-prog_swap_hd[curr_prog]*swap_size, so_size, prog_size[prog_id]);    
+        data_loader();    
     }
     if(preemp == 1){
         /*Turn on TIMER */
         TIMER_CONF[0] = 1;
     }
-    /*setting base registers*/
-    set_b_l_reg();
-    
+    output(10);
+    /*setting base registers on branch function gerador_assembly.c*/
+    if(prog_runned[prog_id] == 1){
+        branch_preemp();   
+    }
     branch();
-    output(1);
 }
 
 void main(){
@@ -355,8 +370,14 @@ void main(){
     
     output(100);
     
-    swap_size = 512;
+    swap_size = 256;
     data_size = swap_size - 32;
+
+    hd_size = 16384;
+    main_mem_size = 2048;
+    ins_mem_size = 4096;
+    
+    /*interface ratio*/
     i_width = 55;
     i_height = 40;
     max_prog = 10;
@@ -419,10 +440,8 @@ void main(){
     s_p[14] = 97;
     s_p[15] = 109;
 
-    /*Prescaler timer 1*/
-    TIMER_CONF[2] = 1;
     /*Interrupt period timer 1*/
-    TIMER_CONF[4] = 200;
+    TIMER_CONF[4] = 70;
 
     /*indentify programs in memory*/
     prog_qt = list_prog();
