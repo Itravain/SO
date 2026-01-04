@@ -441,7 +441,7 @@ void main(){
     s_p[15] = 109;
 
     /*Interrupt period timer 1*/
-    TIMER_CONF[4] = 110;
+    TIMER_CONF[4] = 118;
 
     /*indentify programs in memory*/
     prog_qt = list_prog();
