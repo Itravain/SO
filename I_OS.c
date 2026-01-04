@@ -60,7 +60,6 @@ void FinishInterrupt(){
 
     output(888);
     load_reg_mem_so();
-     
     println_w(finished, 8);
 
     selected_qt = selected_qt - 1;
@@ -356,6 +355,7 @@ void run(int prog_id, int preemp, int initial){
         /*Turn on TIMER */
         TIMER_CONF[0] = 1;
     }
+    /*1175*/
     output(10);
     /*setting base registers on branch function gerador_assembly.c*/
     if(prog_runned[prog_id] == 1){
@@ -370,7 +370,7 @@ void main(){
     
     output(100);
     
-    swap_size = 256;
+    swap_size = 120;
     data_size = swap_size - 32;
 
     hd_size = 16384;
@@ -441,7 +441,7 @@ void main(){
     s_p[15] = 109;
 
     /*Interrupt period timer 1*/
-    TIMER_CONF[4] = 70;
+    TIMER_CONF[4] = 111;
 
     /*indentify programs in memory*/
     prog_qt = list_prog();
