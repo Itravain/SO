@@ -82,7 +82,7 @@ void ClockInterrupt(){
 
     /*Save registers from main memory to hd*/
     
-    /*Save program data*/
+    /*Save program data and registers*/
     save_data();
 
     /*Mark program as runned before*/
@@ -98,7 +98,6 @@ void ClockInterrupt(){
 void PrintInterrupt(){
     output(1);
 }
-
 
 void print_char_at(int x, int y, int char_code) {
     if (y < 60) {
@@ -315,6 +314,7 @@ int next_exec_p(){
     }
 }
 
+/*Change for flexible progrma swap position*/
 void set_prog_swap(){
     int i;
     int pos;
@@ -370,7 +370,7 @@ void main(){
     
     output(100);
     
-    swap_size = 120;
+    swap_size = 500;
     data_size = swap_size - 32;
 
     hd_size = 16384;
@@ -441,7 +441,7 @@ void main(){
     s_p[15] = 109;
 
     /*Interrupt period timer 1*/
-    TIMER_CONF[4] = 110;
+    TIMER_CONF[4] = 118;
 
     /*indentify programs in memory*/
     prog_qt = list_prog();
